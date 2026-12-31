@@ -6,7 +6,7 @@ from zoneinfo import ZoneInfo
 import streamlit as st
 
 # ========= عدّل هنا فقط =========
-NAME = "فاطمة"
+NAME = "فطومة"
 SENDER = "SF17©"
 MESSAGE = """كل عام وانتِ بخير فطومة.
 اول يوم بالسنة صار احلى لان هو يومج.
