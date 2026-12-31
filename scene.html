@@ -43,48 +43,44 @@ if(MODE==="gift"){
   add(new THREE.BoxGeometry(.42,1.92,2.43),ribbon,0,.95);add(new THREE.BoxGeometry(2.43,1.92,.42),ribbon,0,.95);
   add(new THREE.BoxGeometry(.42,.42,2.68),ribbon,0,0,0,lid);add(new THREE.BoxGeometry(2.68,.42,.42),ribbon,0,0,0,lid);
 
-  // عقدة وردة شريط مسطح (طبقتين)
+  // عقدة وردة شريط مسطحة (بدون BufferGeometry يدوي)
   const ribMat=new THREE.MeshPhongMaterial({color:0xffe6f0,shininess:130,side:THREE.DoubleSide,emissive:0x361c28});
   const bow=new THREE.Group();bow.position.set(0,.22,0);lid.add(bow);
-  function ribbonLoop(w,h,depth){
-    const seg=32,geo=new THREE.BufferGeometry(),verts=[],idx=[];
-    for(let i=0;i<=seg;i++){
-      const t=i/seg,a=t*Math.PI,s=Math.sin(a);
-      const x=w*Math.sin(a*2)*0.35;
-      const y=h*Math.pow(Math.max(0,s),1.1);
-      const z=Math.sin(a*2)*0.015;
-      const bw=depth*(0.3+0.7*s);
-      verts.push(x,y,z-bw/2, x,y,z+bw/2);
-    }
-    for(let i=0;i<seg;i++){const a=i*2;idx.push(a,a+1,a+2, a+1,a+3,a+2)}
-    geo.setAttribute("position",new THREE.Float32BufferAttribute(verts,3));
-    geo.setIndex(idx);geo.computeVertexNormals();
-    return new THREE.Mesh(geo,ribMat);
-  }
-  // الطبقة الخارجية: 6 بتلات شريط
+  const petalShape=new THREE.Shape();
+  petalShape.moveTo(0,0);
+  petalShape.bezierCurveTo(-.48,.22,-.52,.78,0,.92);
+  petalShape.bezierCurveTo(.52,.78,.48,.22,0,0);
+  const petalGeo=new THREE.ExtrudeGeometry(petalShape,{depth:.03,bevelEnabled:true,bevelSize:.015,bevelThickness:.015,curveSegments:18});
+  petalGeo.center();
+
+  // طبقة خارجية: 6 بتلات شريط
   for(let i=0;i<6;i++){
     const ang=i/6*Math.PI*2;
     const p=new THREE.Group();p.rotation.y=ang;
-    const loop=ribbonLoop(.58,.68,.30);
-    loop.rotation.x=-1.15;
+    const loop=new THREE.Mesh(petalGeo,ribMat);
+    loop.scale.set(.95,.72,1);
+    loop.position.set(0,.24,.34);
+    loop.rotation.x=1.08;
     p.add(loop);bow.add(p);
   }
-  // الطبقة الداخلية: 4 بتلات شريط أصغر ومرفوعة أكثر
+  // طبقة داخلية: 4 بتلات شريط مرفوعة
   for(let i=0;i<4;i++){
     const ang=i/4*Math.PI*2+Math.PI/4;
     const p=new THREE.Group();p.rotation.y=ang;
-    const loop=ribbonLoop(.44,.56,.25);
-    loop.rotation.x=-.62;
+    const loop=new THREE.Mesh(petalGeo,ribMat);
+    loop.scale.set(.72,.58,1);
+    loop.position.set(0,.34,.22);
+    loop.rotation.x=.68;
     p.add(loop);bow.add(p);
   }
-  // أطراف الشريط المسطحة
+  // شريطين نازلين بالجانب
   for(const d of[-1,1]){
-    const tail=add(new THREE.BoxGeometry(.22,.65,.02),ribMat,d*.28,.02,.48,bow);
-    tail.rotation.x=-1.35;tail.rotation.z=d*.38;
+    const tail=add(new THREE.BoxGeometry(.24,.78,.03),ribMat,d*.36,-.12,.38,bow);
+    tail.rotation.x=.22;tail.rotation.z=d*.35;
   }
-  // وسط العقدة (لفة شريط ناعمة)
-  const knot=add(new THREE.SphereGeometry(.14,20,16),ribMat,0,.13,0,bow);
-  knot.scale.set(1.25,.85,1.25);
+  // وسط العقدة
+  const knot=add(new THREE.SphereGeometry(.16,20,16),ribMat,0,.22,0,bow);
+  knot.scale.set(1.2,.75,1.2);
 }else{
   add(cyl(2.75,.15),mat(0xe9eefb,120),0,.05);
   const pink=0xff8fbb,white=0xfffaf5,blue=0x7cc4ff;
