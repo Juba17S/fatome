@@ -40,28 +40,53 @@ if(MODE==="gift"){
   lid=new THREE.Group();lid.position.y=2.05;G.add(lid);
   add(new THREE.BoxGeometry(2.65,.4,2.65),mat(0xff8fbb,80),0,0,0,lid);
   const gold=mat(0xffffff,120);
-  const bowPink=mat(0xff9ac2,110);
-  const bowGold=mat(0xf3d49b,120);
+  const bowPink=new THREE.MeshPhongMaterial({color:0xff9ac2,shininess:110,side:THREE.DoubleSide});
+  const bowGold=new THREE.MeshPhongMaterial({color:0xf3d49b,shininess:120,side:THREE.DoubleSide});
   add(new THREE.BoxGeometry(.42,1.92,2.43),gold,0,.95);add(new THREE.BoxGeometry(2.43,1.92,.42),gold,0,.95);
   add(new THREE.BoxGeometry(.42,.42,2.68),gold,0,0,0,lid);add(new THREE.BoxGeometry(2.68,.42,.42),gold,0,0,0,lid);
-  // عقدة وردة شريطية ثابتة فوق القبق
-  const bow=new THREE.Group();bow.position.set(0,.34,0);lid.add(bow);
-  const loopGeo=new THREE.TorusGeometry(.36,.11,16,36);
-  for(let i=0;i<8;i++){
-    const a=i/8*Math.PI*2;
-    const isPink=i%2===0;
-    const petal=add(loopGeo,isPink?bowPink:bowGold,Math.cos(a)*.34,.18+(i%2)*.14,Math.sin(a)*.34,bow);
-    petal.scale.set(1.15,.72,.65);
-    petal.lookAt(0,.18,0);
-    petal.rotateY(Math.PI/2);
-    petal.rotateZ(isPink?.35:-.25);
+
+  // عقدة وردة من شرائط مسطّحة وعريضة
+  const bow=new THREE.Group();bow.position.set(0,.21,0);lid.add(bow);
+  function ribbonLoop(m,len,h,w){
+    const shape=new THREE.Shape();
+    shape.moveTo(0,0);
+    shape.bezierCurveTo(len*.35,h,len,h*.95,len,h*.35);
+    shape.bezierCurveTo(len,0,len*.45,-.05,0,0);
+    const hole=new THREE.Path();
+    hole.moveTo(.06,.03);
+    hole.bezierCurveTo(len*.36,h-.1,len-.09,h*.86,len-.09,h*.36);
+    hole.bezierCurveTo(len-.09,.08,len*.42,.03,.06,.03);
+    shape.holes.push(hole);
+    const g=new THREE.ExtrudeGeometry(shape,{depth:w,bevelEnabled:true,bevelSize:.008,bevelThickness:.008,curveSegments:28});
+    g.translate(0,0,-w/2);
+    return new THREE.Mesh(g,m);
   }
-  const tailGeo=new THREE.BoxGeometry(.24,.04,1.05);
+  for(let i=0;i<6;i++){
+    const p=ribbonLoop(i%2?bowGold:bowPink,.92,.56,.34);
+    p.rotation.y=i/6*Math.PI*2;
+    p.rotation.z=.12;
+    bow.add(p);
+  }
+  for(let i=0;i<6;i++){
+    const p=ribbonLoop(i%2?bowPink:bowGold,.68,.62,.28);
+    p.rotation.y=(i+.5)/6*Math.PI*2;
+    p.rotation.z=.45;
+    p.position.y=.08;
+    bow.add(p);
+  }
+  const tailShape=new THREE.Shape();
+  tailShape.moveTo(-.16,0);tailShape.lineTo(.16,0);
+  tailShape.lineTo(.19,-.98);tailShape.lineTo(0,-.78);tailShape.lineTo(-.19,-.98);
+  tailShape.closePath();
+  const tailGeo=new THREE.ExtrudeGeometry(tailShape,{depth:.025,bevelEnabled:false});
+  tailGeo.rotateX(Math.PI/2);
   for(const s of[-1,1]){
-    const t1=add(tailGeo,bowGold,s*.48,.02,.48,bow);t1.rotation.y=s*.72;t1.rotation.x=.08;
-    const t2=add(tailGeo,bowPink,s*.55,.04,-.45,bow);t2.rotation.y=-s*.78;t2.rotation.x=-.08;
+    const t=add(tailGeo,bowGold,s*.16,.02,.2,bow);
+    t.rotation.y=s*.55;
+    t.rotation.x=.06;
   }
-  add(ball(.2),bowPink,0,.22,0,bow);
+  const knot=add(new THREE.BoxGeometry(.36,.24,.36),bowPink,0,.15,0,bow);
+  knot.scale.set(1.15,.9,.85);
 }else{
   add(cyl(2.75,.15),mat(0xe9eefb,120),0,.05);
   const pink=0xff8fbb,white=0xfffaf5,blue=0x7cc4ff;
@@ -118,4 +143,4 @@ const clock=new THREE.Clock();let t=0,next=0;
     if(d.age>1.8){S.remove(s);s.geometry.dispose();s.material.dispose();sparks.splice(i,1)}}
   R.render(S,C)})();
 </script>
-```[cite: 2, 3]
+```[cite: 2]
