@@ -107,3 +107,4 @@ if song.exists():
     st.audio(str(song))
 
 card(f"من: {html.escape(SENDER)} 💌")
+?preview=1
